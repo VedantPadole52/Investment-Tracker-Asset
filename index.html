@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" class="h-full bg-slate-950">
 <head>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Zen Wealth Tracker</title>
@@ -202,6 +204,19 @@
             </section>
 
         </div>
+
+        <input id="assetName" placeholder="Asset Name">
+<input id="assetAmount" placeholder="Amount">
+<button onclick="saveData()">Save</button>
+<button onclick="loadData()">Load</button>
+
+<table border="1">
+  <thead>
+    <tr><th>Name</th><th>Amount</th><th>Date</th></tr>
+  </thead>
+  <tbody id="dataTable"></tbody>
+</table>
+
 
         <!-- Right Workspace: Allocation Graph and Quick Tools (3 Columns) -->
         <div class="lg:col-span-3 space-y-6">
@@ -741,5 +756,28 @@
             chartInstance.update();
         }
     </script>
+    <script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-analytics.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyBKAN3l0b0QTnnYDoFfoABshOTRXMyjDk8",
+    authDomain: "investment-tracker-3b848.firebaseapp.com",
+    projectId: "investment-tracker-3b848",
+    storageBucket: "investment-tracker-3b848.firebasestorage.app",
+    messagingSenderId: "271208400900",
+    appId: "1:271208400900:web:7a61368952bbfb4c200d51",
+    measurementId: "G-QN3RBT26SY"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>
 </body>
 </html>
