@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zen Wealth Tracker</title>
+    <!-- Tailwind CSS for modern design tokens -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for beautiful split visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700&family=Playfair+Display:ital,wght=0,600;1,500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .font-serif {
+            font-family: 'Playfair Display', serif;
+        }
+        /* Custom scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #10b981;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-full flex flex-col bg-slate-950">
+
+    <nav class="border-b border-slate-900 bg-slate-950/90 backdrop-blur sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <span class="text-emerald-400 text-2xl">🌱</span>
+                    <span class="font-serif text-xl font-bold tracking-wide bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">ZenWealth</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-6 text-xs text-slate-400">
+                    <span class="italic text-emerald-300">"Character is wealth. Focus on yourself."</span>
+                    <span class="h-4 w-[1px] bg-slate-800"></span>
+                    <span class="text-emerald-400 font-semibold" id="activeSipsCount">0 Active SIPs</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="bg-gradient-to-b from-slate-950 to-slate-900 pt-6 pb-6 border-b border-slate-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-slate-900/40 border border-emerald-500/10 rounded-2xl p-5 sm:p-6 backdrop-blur shadow-2xl relative overflow-hidden">
+                <div class="absolute -top-10 -right-10 w-40 h-40 bg-emerald-500/5 rounded-full blur-3xl"></div>
+                
+                <h2 class="text-xs font-bold uppercase tracking-widest text-emerald-400 mb-3.5">The Zen Investor's Creed</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800/60 hover:border-emerald-500/20 transition-all flex items-start gap-3">
+                        <span class="text-emerald-400 font-bold text-xs bg-emerald-500/10 px-2 py-0.5 rounded">1</span>
+                        <div>
+                            <h4 class="font-semibold text-xs text-slate-200">Delay Gratification & Patience</h4>
+                            <p class="text-[11px] text-slate-400 mt-0.5">True compounding requires decades, not days. Silence the noise of quick wealth.</p>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800/60 hover:border-emerald-500/20 transition-all flex items-start gap-3">
+                        <span class="text-emerald-400 font-bold text-xs bg-emerald-500/10 px-2 py-0.5 rounded">2</span>
+                        <div>
+                            <h4 class="font-semibold text-xs text-slate-200">Emotion Control</h4>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Do not check portfolio balances during market panics. Keep breathing calmly.</p>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800/60 hover:border-emerald-500/20 transition-all flex items-start gap-3">
+                        <span class="text-emerald-400 font-bold text-xs bg-emerald-500/10 px-2 py-0.5 rounded">3</span>
+                        <div>
+                            <h4 class="font-semibold text-xs text-slate-200">Invest It and Forget It</h4>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Automate your monthly targets. Out of sight, out of mind, safe to grow.</p>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800/60 hover:border-emerald-500/20 transition-all flex items-start gap-3">
+                        <span class="text-emerald-400 font-bold text-xs bg-emerald-500/10 px-2 py-0.5 rounded">4</span>
+                        <div>
+                            <h4 class="font-semibold text-xs text-slate-200">Control Fear and Greed</h4>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Do the absolute opposite of what crowds do in the market. Buy the dips fearlessly.</p>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800/60 hover:border-emerald-500/20 transition-all flex items-start gap-3">
+                        <span class="text-emerald-400 font-bold text-xs bg-emerald-500/10 px-2 py-0.5 rounded">5</span>
+                        <div>
+                            <h4 class="font-semibold text-xs text-slate-200">Increase Active Income First</h4>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Focus energy on your job/skills. Active income creates real wealth.</p>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800/60 hover:border-emerald-500/20 transition-all flex items-start gap-3">
+                        <span class="text-emerald-400 font-bold text-xs bg-emerald-500/10 px-2 py-0.5 rounded">6</span>
+                        <div>
+                            <h4 class="font-semibold text-xs text-slate-200">No Philosophy Before Wealth</h4>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Become secure first. Real-life financial freedom allows philosophy to make practical sense.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Workspace: Simple Budget and Master Portfolio Table (9 Columns) -->
+        <div class="lg:col-span-9 space-y-6">
+
+            <!-- Global Controls & Budget Configurator -->
+            <section class="bg-slate-900/40 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h2 class="text-base font-semibold text-slate-100">Simple Portfolio Configuration</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Define your global budget, target evaluation date, and assets.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="openAddAssetModal()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all shadow-md">
+                            ➕ Add Asset
+                        </button>
+                        <button onclick="resetToCleanState()" class="px-3 py-1.5 bg-slate-950 border border-red-950 text-red-400 hover:bg-red-950/20 rounded-xl text-xs transition-all">
+                            Reset to Clean State
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-950 p-4 rounded-xl border border-slate-900">
+                    <!-- Monthly Savings Limit -->
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 tracking-wider">Monthly Saving Budget</label>
+                        <div class="mt-1.5 relative rounded-md shadow-sm">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <span class="text-slate-500 text-xs">₹</span>
+                            </div>
+                            <!-- Removed initial default inline value attribute so we only show what is set -->
+                            <input type="number" id="monthlySavings" placeholder="Enter savings budget..." step="1000" min="0" class="block w-full pl-8 pr-3 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-xs font-semibold" oninput="recalculateAll()">
+                        </div>
+                    </div>
+
+                    <!-- Target Evaluation/End Date -->
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 tracking-wider">SIP Target / Evaluation Date</label>
+                        <input type="date" id="targetEndDate" class="mt-1.5 block w-full px-3 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-xs font-semibold" onchange="recalculateAll()">
+                    </div>
+
+                    <!-- Allocation Sum Checker -->
+                    <div class="flex flex-col justify-center">
+                        <div class="flex justify-between items-center text-[11px] text-slate-400">
+                            <span>Allocation Budget Status:</span>
+                            <span id="allocationStatus" class="font-bold">100% Assigned</span>
+                        </div>
+                        <div class="w-full bg-slate-850 h-2 rounded-full mt-2 overflow-hidden">
+                            <div id="allocationBar" class="bg-emerald-500 h-full transition-all duration-300" style="width: 100%"></div>
+                        </div>
+                        <p id="allocationError" class="text-[10px] text-red-400 mt-1.5 hidden"></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Table with explicit visible borders dividing columns and rows -->
+            <section class="bg-slate-900/40 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-sm font-semibold text-slate-100">Simple Monthly Saving & Investment Ledger</h3>
+                </div>
+
+                <div class="overflow-x-auto -mx-5 sm:mx-0">
+                    <table class="w-full text-left text-xs border-collapse border border-slate-800">
+                        <thead>
+                            <tr class="bg-slate-950/80 text-slate-300 uppercase tracking-wider text-[10px]">
+                                <th class="p-3 font-semibold border border-slate-800">Asset Name</th>
+                                <th class="p-3 font-semibold text-center w-24 border border-slate-800">Allocation (%)</th>
+                                <th class="p-3 font-semibold text-center w-28 border border-slate-800">SIP Status</th>
+                                <th class="p-3 font-semibold text-right w-32 border border-slate-800">Monthly SIP Amount</th>
+                                <th class="p-3 font-semibold text-center w-36 border border-slate-800">SIP Start Date</th>
+                                <th class="p-3 font-semibold text-right w-40 border border-slate-800 bg-emerald-950/20">Total Principal Invested</th>
+                                <th class="p-3 font-semibold text-center w-20 border border-slate-800">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="portfolioTableBody" class="divide-y divide-slate-800">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                        <tfoot>
+                            <tr class="bg-slate-950/90 font-bold text-slate-200">
+                                <td class="p-3 border border-slate-800">Grand Totals</td>
+                                <td id="totalAllocation" class="p-3 text-center border border-slate-800 text-emerald-400">100%</td>
+                                <td class="p-3 border border-slate-800"></td>
+                                <td id="totalSip" class="p-3 text-right border border-slate-800 text-slate-300">₹0</td>
+                                <td class="p-3 border border-slate-800"></td>
+                                <td id="totalPrincipal" class="p-3 text-right border border-slate-800 text-emerald-400 bg-emerald-950/10">₹0</td>
+                                <td class="p-3 border border-slate-800"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Custom Inline Toast / Notification Box -->
+                <div id="customToast" class="mt-4 hidden p-3 rounded-xl text-xs border transition-all"></div>
+            </section>
+
+        </div>
+
+        <!-- Right Workspace: Allocation Graph and Quick Tools (3 Columns) -->
+        <div class="lg:col-span-3 space-y-6">
+
+            <!-- Graphical Split representation -->
+            <section class="bg-slate-900/40 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <h3 class="text-sm font-semibold text-slate-200 mb-1.5">Asset Allocation Split</h3>
+                <p class="text-[10px] text-slate-500 mb-4">Visual percentage representation of savings distribution.</p>
+                <div class="relative flex items-center justify-center h-48">
+                    <canvas id="holdingsSplitChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Rules checklist tracker widget -->
+            <section class="bg-slate-900/40 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <h3 class="text-sm font-semibold text-slate-200 mb-2.5">Your Peace of Mind Checklists</h3>
+                <div class="space-y-2 text-xs">
+                    <label class="flex items-start gap-2.5 p-2 rounded-lg bg-slate-950 border border-slate-900 cursor-pointer hover:bg-slate-900/40">
+                        <input type="checkbox" id="checklist_0" onchange="saveChecklistState()" class="mt-0.5 rounded border-slate-800 text-emerald-500 focus:ring-0">
+                        <span class="text-slate-300 text-[11px]">I will not check prices during market panics.</span>
+                    </label>
+                    <label class="flex items-start gap-2.5 p-2 rounded-lg bg-slate-950 border border-slate-900 cursor-pointer hover:bg-slate-900/40">
+                        <input type="checkbox" id="checklist_1" onchange="saveChecklistState()" class="mt-0.5 rounded border-slate-800 text-emerald-500 focus:ring-0">
+                        <span class="text-slate-300 text-[11px]">My emergency fund target (60k-1L) is safe.</span>
+                    </label>
+                    <label class="flex items-start gap-2.5 p-2 rounded-lg bg-slate-950 border border-slate-900 cursor-pointer hover:bg-slate-900/40">
+                        <input type="checkbox" id="checklist_2" onchange="saveChecklistState()" class="mt-0.5 rounded border-slate-800 text-emerald-500 focus:ring-0">
+                        <span class="text-slate-300 text-[11px]">I prioritize active skills over investment news.</span>
+                    </label>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Modal for Adding / Editing Assets -->
+    <div id="assetModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+            <h3 id="modalTitle" class="text-base font-bold text-slate-100 mb-4">Add Asset</h3>
+            
+            <form id="assetForm" class="space-y-4" onsubmit="handleAssetFormSubmit(event)">
+                <input type="hidden" id="editAssetId">
+                
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 tracking-wider">Asset / Fund Name</label>
+                    <input type="text" id="modalAssetName" required placeholder="e.g. Parag Parikh Flexi Cap Fund" class="mt-1.5 block w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-xs">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 tracking-wider">Allocation %</label>
+                        <input type="number" id="modalAllocation" min="0" max="100" required placeholder="e.g. 30" class="mt-1.5 block w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-xs">
+                    </div>
+                    <div>
+                        <!-- Optional Start Date allows leaving date empty in compliance with instructions -->
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 tracking-wider">SIP Start Date (Optional)</label>
+                        <input type="date" id="modalStartDate" class="mt-1.5 block w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-xs">
+                    </div>
+                </div>
+
+                <div class="pt-4 flex justify-end gap-2 text-xs font-semibold">
+                    <button type="button" onclick="closeAssetModal()" class="px-4 py-2 bg-slate-950 border border-slate-800 text-slate-400 hover:text-slate-200 rounded-lg transition-all">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-slate-950 rounded-lg transition-all">
+                        Save Asset
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-900 py-6 text-center text-xs text-slate-600 mt-12">
+        <div class="max-w-7xl mx-auto px-4 space-y-1">
+            <p>"Security is not the absence of danger, but the presence of absolute mental control."</p>
+            <p>&copy; Zen Wealth System. Crafted for clutter-free independent compound growth.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Default list of structured premium assets with no initial start dates pre-assigned
+        const defaultAssets = [
+            { id: "1", name: "Parag Parikh Flexi Cap Fund", allocation: 25, active: true, startDate: "" },
+            { id: "2", name: "Motilal Oswal Large and Midcap Fund", allocation: 20, active: true, startDate: "" },
+            { id: "3", name: "Small Cap Fund (low amount)", allocation: 10, active: true, startDate: "" },
+            { id: "4", name: "Foreign Mutual Fund", allocation: 10, active: true, startDate: "" },
+            { id: "5", name: "Gold ETF Mutual Fund", allocation: 10, active: true, startDate: "" },
+            { id: "6", name: "Silver ETF Mutual Fund (low amount)", allocation: 5, active: true, startDate: "" },
+            { id: "7", name: "Liquid Mutual Fund (Emergency Fund)", allocation: 10, active: true, startDate: "" },
+            { id: "8", name: "Tax Saving Mutual Fund (ELSS)", allocation: 10, active: true, startDate: "" }
+        ];
+
+        let userState = {
+            monthlySavings: "", // Empty by default unless user sets it
+            targetEndDate: "", // Empty by default unless user sets it
+            assets: [],
+            checklists: [false, false, false] // Saved states of checkboxes
+        };
+
+        let chartInstance = null;
+
+        // Initialize state on load
+        window.onload = function() {
+            loadState();
+            
+            // Apply loaded data to HTML Inputs
+            document.getElementById("monthlySavings").value = userState.monthlySavings;
+            document.getElementById("targetEndDate").value = userState.targetEndDate;
+            
+            // Set checkbox checks from saved checklist array
+            document.getElementById("checklist_0").checked = userState.checklists[0] || false;
+            document.getElementById("checklist_1").checked = userState.checklists[1] || false;
+            document.getElementById("checklist_2").checked = userState.checklists[2] || false;
+
+            recalculateAll();
+            initChart();
+        }
+
+        function loadState() {
+            try {
+                const stored = localStorage.getItem("zen_wealth_simple_state");
+                if (stored) {
+                    userState = JSON.parse(stored);
+                    
+                    // Fallback sanity checks for loaded keys
+                    if (!userState.assets || userState.assets.length === 0) {
+                        userState.assets = defaultAssets.map(asset => ({ ...asset, startDate: "" }));
+                    }
+                    if (userState.monthlySavings === undefined) {
+                        userState.monthlySavings = "";
+                    }
+                    if (userState.targetEndDate === undefined) {
+                        userState.targetEndDate = "";
+                    }
+                    if (!userState.checklists || userState.checklists.length !== 3) {
+                        userState.checklists = [false, false, false];
+                    }
+                } else {
+                    // Populate initial assets starting clean with absolutely no predefined dates
+                    userState.assets = defaultAssets.map(asset => ({ ...asset, startDate: "" }));
+                    userState.monthlySavings = "";
+                    userState.targetEndDate = "";
+                    userState.checklists = [false, false, false];
+                }
+            } catch (err) {
+                console.warn("Storage reading error, utilizing clean state.", err);
+                userState.assets = defaultAssets.map(asset => ({ ...asset, startDate: "" }));
+                userState.monthlySavings = "";
+                userState.targetEndDate = "";
+                userState.checklists = [false, false, false];
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem("zen_wealth_simple_state", JSON.stringify(userState));
+            } catch (err) {
+                console.error("Failed to write to localStorage", err);
+            }
+        }
+
+        function saveChecklistState() {
+            userState.checklists = [
+                document.getElementById("checklist_0").checked,
+                document.getElementById("checklist_1").checked,
+                document.getElementById("checklist_2").checked
+            ];
+            saveState();
+        }
+
+        function resetToCleanState() {
+            // Completely blank out all dates, amounts, and checklist values
+            userState.monthlySavings = "";
+            userState.targetEndDate = "";
+            userState.assets = defaultAssets.map(asset => ({ ...asset, startDate: "" }));
+            userState.checklists = [false, false, false];
+
+            document.getElementById("monthlySavings").value = "";
+            document.getElementById("targetEndDate").value = "";
+            
+            document.getElementById("checklist_0").checked = false;
+            document.getElementById("checklist_1").checked = false;
+            document.getElementById("checklist_2").checked = false;
+
+            saveState();
+            recalculateAll();
+            showToast("Reset to clean template. No saved history remains.", "warning");
+        }
+
+        // Calculate completed months / installments dynamically from calendar dates
+        function calculateCompletedInstallments(startDateStr, endDateStr) {
+            if (!startDateStr || !endDateStr) return 0;
+            
+            const start = new Date(startDateStr);
+            const end = new Date(endDateStr);
+            
+            if (isNaN(start.getTime()) || isNaN(end.getTime())) return 0;
+            if (end < start) return 0;
+
+            // Calculate basic month difference
+            let months = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth());
+            
+            // Adjust if the current day of target date is less than the day of the start date
+            if (end.getDate() < start.getDate()) {
+                months--;
+            }
+
+            // Since SIP installment begins instantly on the start date, 
+            // the total completed installments = elapsed months + 1
+            return Math.max(0, months + 1);
+        }
+
+        function recalculateAll() {
+            const savingsVal = document.getElementById("monthlySavings").value;
+            userState.monthlySavings = savingsVal === "" ? "" : parseFloat(savingsVal);
+            userState.targetEndDate = document.getElementById("targetEndDate").value;
+            
+            saveState();
+
+            let totalPercentAssigned = 0;
+            let activeSipCount = 0;
+            let grandSipSum = 0;
+            let grandPrincipalSum = 0;
+
+            userState.assets.forEach(asset => {
+                totalPercentAssigned += asset.allocation;
+                if (asset.active) {
+                    activeSipCount++;
+                }
+
+                // Compute exact calendar-linked completed installments if both dates are present
+                const installments = (asset.startDate && userState.targetEndDate) 
+                    ? calculateCompletedInstallments(asset.startDate, userState.targetEndDate) 
+                    : 0;
+                
+                asset.installmentsCount = installments;
+
+                // Calculate SIP size for this asset if budget is defined
+                const monthlySip = (userState.monthlySavings !== "" && !isNaN(userState.monthlySavings)) 
+                    ? (userState.monthlySavings * asset.allocation) / 100 
+                    : 0;
+                
+                asset.calculatedSip = monthlySip;
+                
+                if (asset.active) {
+                    grandSipSum += monthlySip;
+                    // Auto accrue principal: monthly SIP size * completed months
+                    asset.calculatedPrincipal = monthlySip * installments;
+                } else {
+                    asset.calculatedPrincipal = 0;
+                }
+
+                grandPrincipalSum += asset.calculatedPrincipal;
+            });
+
+            // Update UI trackers
+            document.getElementById("activeSipsCount").innerText = `${activeSipCount} Active SIPs`;
+            
+            // Allocation status bar
+            const statusText = document.getElementById("allocationStatus");
+            const statusBar = document.getElementById("allocationBar");
+            const errorText = document.getElementById("allocationError");
+
+            statusText.innerText = `${totalPercentAssigned}% Allocated`;
+            statusBar.style.width = `${Math.min(totalPercentAssigned, 100)}%`;
+
+            if (totalPercentAssigned === 100) {
+                statusText.className = "font-bold text-emerald-400 text-xs";
+                statusBar.className = "bg-emerald-500 h-full transition-all duration-300";
+                errorText.classList.add("hidden");
+            } else {
+                statusText.className = "font-bold text-amber-500 text-xs";
+                statusBar.className = "bg-amber-500 h-full transition-all duration-300";
+                errorText.classList.remove("hidden");
+                errorText.innerText = `Allocations must equal 100% (currently ${totalPercentAssigned}%). Please adjust asset splits.`;
+            }
+
+            renderMasterTable(grandSipSum, grandPrincipalSum, totalPercentAssigned);
+            updateChartData();
+        }
+
+        function renderMasterTable(totalSip, totalPrincipal, totalAlloc) {
+            const body = document.getElementById("portfolioTableBody");
+            body.innerHTML = "";
+
+            if (userState.assets.length === 0) {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td colspan="7" class="p-8 text-center text-slate-500 border border-slate-800 italic">
+                        No assets in your portfolio. Click <span class="text-emerald-400 font-semibold cursor-pointer" onclick="openAddAssetModal()">➕ Add Asset</span> above to start tracking your real-time calendar SIPs from scratch.
+                    </td>
+                `;
+                body.appendChild(tr);
+                
+                document.getElementById("totalAllocation").innerText = "0%";
+                document.getElementById("totalSip").innerText = "₹0";
+                document.getElementById("totalPrincipal").innerText = "₹0";
+                return;
+            }
+
+            userState.assets.forEach((asset, index) => {
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-slate-900/20 transition-colors";
+
+                // Format amount outputs: if budget is empty/not set, show placeholder dashes
+                const formattedSip = (userState.monthlySavings === "" || isNaN(userState.monthlySavings))
+                    ? "-"
+                    : `₹${Math.round(asset.calculatedSip).toLocaleString('en-IN')}`;
+
+                const formattedPrincipal = (!asset.startDate || userState.monthlySavings === "")
+                    ? "-"
+                    : `₹${Math.round(asset.calculatedPrincipal).toLocaleString('en-IN')}`;
+
+                const installmentDisplay = (!asset.startDate || userState.monthlySavings === "")
+                    ? ""
+                    : `<span class="text-[9px] text-slate-500 font-normal">(${asset.installmentsCount} installments)</span>`;
+
+                tr.innerHTML = `
+                    <td class="p-3 border border-slate-800 font-semibold text-slate-200">
+                        ${asset.name}
+                    </td>
+                    <td class="p-3 text-center border border-slate-800 font-bold text-slate-300 font-mono">
+                        ${asset.allocation}%
+                    </td>
+                    <td class="p-3 text-center border border-slate-800">
+                        <button onclick="toggleSipStatus(${index})" class="px-2.5 py-1 rounded text-[10px] font-bold transition-all ${
+                            asset.active 
+                            ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-950/40' 
+                            : 'bg-slate-950 border border-slate-850 text-slate-500 hover:bg-slate-900/40'
+                        }">
+                            ${asset.active ? '🟢 ACTIVE' : '🔴 STOPPED'}
+                        </button>
+                    </td>
+                    <td class="p-3 text-right border border-slate-800 font-semibold text-slate-300 font-mono">
+                        ${formattedSip}
+                    </td>
+                    <td class="p-3 text-center border border-slate-800 text-slate-400 font-mono text-[11px]">
+                        ${formatDateDisplay(asset.startDate)}
+                    </td>
+                    <td class="p-3 text-right border border-slate-800 font-bold text-emerald-400 font-mono bg-emerald-950/5">
+                        <div class="flex flex-col items-end">
+                            <span>${formattedPrincipal}</span>
+                            ${installmentDisplay}
+                        </div>
+                    </td>
+                    <td class="p-3 text-center border border-slate-800">
+                        <div class="flex items-center justify-center gap-2">
+                            <button onclick="openEditAssetModal(${index})" class="p-1 hover:text-emerald-400 text-slate-500 transition-colors" title="Edit">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                            </button>
+                            <button onclick="deleteAsset(${index})" class="p-1 hover:text-red-400 text-slate-500 transition-colors" title="Delete">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                body.appendChild(tr);
+            });
+
+            // Update grand totals display elegantly
+            document.getElementById("totalAllocation").innerText = `${totalAlloc}%`;
+            document.getElementById("totalAllocation").className = totalAlloc === 100 
+                ? "p-3 text-center text-emerald-400 font-mono border border-slate-800" 
+                : "p-3 text-center text-amber-500 font-mono border border-slate-800";
+
+            document.getElementById("totalSip").innerText = (userState.monthlySavings === "" || isNaN(userState.monthlySavings))
+                ? "-"
+                : "₹" + Math.round(totalSip).toLocaleString('en-IN');
+
+            document.getElementById("totalPrincipal").innerText = (userState.monthlySavings === "" || isNaN(userState.monthlySavings))
+                ? "-"
+                : "₹" + Math.round(totalPrincipal).toLocaleString('en-IN');
+        }
+
+        function toggleSipStatus(index) {
+            userState.assets[index].active = !userState.assets[index].active;
+            saveState();
+            recalculateAll();
+        }
+
+        function openAddAssetModal() {
+            document.getElementById("modalTitle").innerText = "Add New Asset";
+            document.getElementById("editAssetId").value = "";
+            document.getElementById("assetForm").reset();
+            
+            // Allow empty start date initially so dates are only calculated if explicitly inputted
+            document.getElementById("modalStartDate").value = "";
+            
+            document.getElementById("assetModal").classList.remove("hidden");
+        }
+
+        function openEditAssetModal(index) {
+            const asset = userState.assets[index];
+            document.getElementById("modalTitle").innerText = "Edit Asset";
+            document.getElementById("editAssetId").value = index;
+            document.getElementById("modalAssetName").value = asset.name;
+            document.getElementById("modalAllocation").value = asset.allocation;
+            document.getElementById("modalStartDate").value = asset.startDate || "";
+
+            document.getElementById("assetModal").classList.remove("hidden");
+        }
+
+        function closeAssetModal() {
+            document.getElementById("assetModal").classList.add("hidden");
+        }
+
+        function handleAssetFormSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById("editAssetId").value;
+            const name = document.getElementById("modalAssetName").value;
+            const allocation = parseInt(document.getElementById("modalAllocation").value) || 0;
+            const startDate = document.getElementById("modalStartDate").value;
+
+            if (editId === "") {
+                // New Asset Entry
+                userState.assets.push({
+                    id: "asset_" + Date.now(),
+                    name: name,
+                    allocation: allocation,
+                    active: true,
+                    startDate: startDate // Can be blank
+                });
+                showToast("New asset added directly", "success");
+            } else {
+                // Edit existing asset
+                const idx = parseInt(editId);
+                userState.assets[idx].name = name;
+                userState.assets[idx].allocation = allocation;
+                userState.assets[idx].startDate = startDate; // Can be blank
+                showToast("Asset updated successfully", "success");
+            }
+
+            closeAssetModal();
+            saveState();
+            recalculateAll();
+        }
+
+        function deleteAsset(index) {
+            const assetName = userState.assets[index].name;
+            userState.assets.splice(index, 1);
+            saveState();
+            recalculateAll();
+            showToast(`Deleted "${assetName}"`, "error");
+        }
+
+        function formatDateDisplay(dateStr) {
+            if (!dateStr) return "-";
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return dateStr;
+            return d.toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        function showToast(message, type = "success") {
+            const toast = document.getElementById("customToast");
+            toast.innerText = message;
+            toast.classList.remove("hidden", "bg-emerald-950/40", "border-emerald-500/30", "text-emerald-400", "bg-red-950/40", "border-red-500/30", "text-red-400", "bg-amber-950/40", "border-amber-500/30", "text-amber-400");
+            
+            if (type === "success") {
+                toast.classList.add("bg-emerald-950/40", "border-emerald-500/30", "text-emerald-400");
+            } else if (type === "error") {
+                toast.classList.add("bg-red-950/40", "border-red-500/30", "text-red-400");
+            } else {
+                toast.classList.add("bg-amber-950/40", "border-amber-500/30", "text-amber-400");
+            }
+            toast.classList.remove("hidden");
+
+            setTimeout(() => {
+                toast.classList.add("hidden");
+            }, 4000);
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('holdingsSplitChart').getContext('2d');
+            const labels = userState.assets.length > 0 ? userState.assets.map(a => a.name) : ["No Assets"];
+            const dataValues = userState.assets.length > 0 ? userState.assets.map(a => a.allocation) : [100];
+            const bgColors = userState.assets.length > 0 ? [
+                '#10b981', '#06b6d4', '#3b82f6', '#8b5cf6', '#f59e0b', '#f43f5e', '#14b8a6', '#ec4899'
+            ] : ['#1e293b'];
+
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: dataValues,
+                        backgroundColor: bgColors,
+                        borderWidth: 2,
+                        borderColor: '#090d16',
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const rawVal = context.raw || 0;
+                                    return ` ${context.label}: ${rawVal}%`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '72%'
+                }
+            });
+        }
+
+        function updateChartData() {
+            if (!chartInstance) return;
+            
+            if (userState.assets.length === 0) {
+                chartInstance.data.labels = ["No Assets"];
+                chartInstance.data.datasets[0].data = [100];
+                chartInstance.data.datasets[0].backgroundColor = ['#1e293b'];
+            } else {
+                chartInstance.data.labels = userState.assets.map(a => a.name);
+                chartInstance.data.datasets[0].data = userState.assets.map(a => a.allocation);
+                chartInstance.data.datasets[0].backgroundColor = [
+                    '#10b981', '#06b6d4', '#3b82f6', '#8b5cf6', '#f59e0b', '#f43f5e', '#14b8a6', '#ec4899'
+                ];
+            }
+            chartInstance.update();
+        }
+    </script>
+</body>
+</html>
