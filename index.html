@@ -730,6 +730,42 @@
             }
             chartInstance.update();
         }
+        // 1. Create a global array to hold your investment data
+        let myInvestments = [];
+
+        // 2. LOAD DATA: This runs automatically when the page opens
+        window.onload = function() {
+            const savedData = localStorage.getItem('investmentData');
+            if (savedData) {
+                // Convert the saved text back into a usable Javascript array
+                myInvestments = JSON.parse(savedData);
+                // Call whatever function you use to display the data on screen
+                updateUI(); 
+            }
+        };
+
+        // 3. SAVE DATA: Call this function whenever an asset is added, edited, or deleted
+        function saveToStorage() {
+            localStorage.setItem('investmentData', JSON.stringify(myInvestments));
+        }
+
+        // Example function showing how to use it when adding an item
+        function addNewInvestment(name, amount) {
+            const newItem = { name: name, amount: amount };
+            myInvestments.push(newItem);
+
+            // Update what the user sees
+            updateUI(); 
+
+            // Save it so it doesn't disappear if the laptop turns off!
+            saveToStorage(); 
+        }
+
+        // Dummy function representing how you render data to the screen
+        function updateUI() {
+            console.log("Current assets displayed:", myInvestments);
+            // Your code to update DOM elements goes here
+        }
     </script>
 </body>
 </html>
