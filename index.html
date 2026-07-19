@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" class="h-full bg-slate-950">
 <head>
-    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Zen Wealth Tracker</title>
@@ -10,6 +8,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js for beautiful split visualizations -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Supabase JS client — this is what gives us real cloud persistence -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght=0,600;1,500&display=swap" rel="stylesheet">
     <style>
@@ -49,6 +49,8 @@
                     <span class="italic text-emerald-300">"Character is wealth. Focus on yourself."</span>
                     <span class="h-4 w-[1px] bg-slate-800"></span>
                     <span class="text-emerald-400 font-semibold" id="activeSipsCount">0 Active SIPs</span>
+                    <span class="h-4 w-[1px] bg-slate-800"></span>
+                    <span id="cloudStatus" class="text-slate-500 font-semibold">☁️ Connecting…</span>
                 </div>
             </div>
         </div>
@@ -58,7 +60,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="bg-slate-900/40 border border-emerald-500/10 rounded-2xl p-5 sm:p-6 backdrop-blur shadow-2xl relative overflow-hidden">
                 <div class="absolute -top-10 -right-10 w-40 h-40 bg-emerald-500/5 rounded-full blur-3xl"></div>
-                
+
                 <h2 class="text-xs font-bold uppercase tracking-widest text-emerald-400 mb-3.5">The Zen Investor's Creed</h2>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800/60 hover:border-emerald-500/20 transition-all flex items-start gap-3">
@@ -109,7 +111,7 @@
     </header>
 
     <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
+
         <!-- Left Workspace: Simple Budget and Master Portfolio Table (9 Columns) -->
         <div class="lg:col-span-9 space-y-6">
 
@@ -138,7 +140,6 @@
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <span class="text-slate-500 text-xs">₹</span>
                             </div>
-                            <!-- Removed initial default inline value attribute so we only show what is set -->
                             <input type="number" id="monthlySavings" placeholder="Enter savings budget..." step="1000" min="0" onchange="handleMonthlySavingsChange()" class="block w-full pl-8 pr-3 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 transition-all">
                         </div>
                     </div>
@@ -205,19 +206,6 @@
 
         </div>
 
-        <input id="assetName" placeholder="Asset Name">
-<input id="assetAmount" placeholder="Amount">
-<button onclick="saveData()">Save</button>
-<button onclick="loadData()">Load</button>
-
-<table border="1">
-  <thead>
-    <tr><th>Name</th><th>Amount</th><th>Date</th></tr>
-  </thead>
-  <tbody id="dataTable"></tbody>
-</table>
-
-
         <!-- Right Workspace: Allocation Graph and Quick Tools (3 Columns) -->
         <div class="lg:col-span-3 space-y-6">
 
@@ -255,10 +243,10 @@
     <div id="assetModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
             <h3 id="modalTitle" class="text-base font-bold text-slate-100 mb-4">Add Asset</h3>
-            
+
             <form id="assetForm" class="space-y-4" onsubmit="handleAssetFormSubmit(event)">
                 <input type="hidden" id="editAssetId">
-                
+
                 <div>
                     <label class="block text-[10px] font-bold uppercase text-slate-400 tracking-wider">Asset / Fund Name</label>
                     <input type="text" id="modalAssetName" required placeholder="e.g. Parag Parikh Flexi Cap Fund" class="mt-1.5 block w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 transition-all">
@@ -270,7 +258,6 @@
                         <input type="number" id="modalAllocation" min="0" max="100" required placeholder="e.g. 30" class="mt-1.5 block w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 transition-all">
                     </div>
                     <div>
-                        <!-- Optional Start Date allows leaving date empty in compliance with instructions -->
                         <label class="block text-[10px] font-bold uppercase text-slate-400 tracking-wider">SIP Start Date (Optional)</label>
                         <input type="date" id="modalStartDate" class="mt-1.5 block w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 transition-all">
                     </div>
@@ -297,7 +284,17 @@
     </footer>
 
     <script>
-        // Default list of structured premium assets with no initial start dates pre-assigned
+        // ============================================================
+        // SUPABASE CONNECTION
+        // This is what makes your data persistent across devices/reboots.
+        // Every add / edit / delete below writes straight to this cloud DB.
+        // ============================================================
+        const SUPABASE_URL = "https://xzjwnsudcrqwhisgludb.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_pYuhA1M7CEBxtsHiwhhNaw_gPgpdalE";
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // Default list of structured premium assets — only used the very first
+        // time the app runs (to seed the cloud database when it's empty).
         const defaultAssets = [
             { id: "1", name: "Parag Parikh Flexi Cap Fund", allocation: 25, active: true, startDate: "" },
             { id: "2", name: "Motilal Oswal Large and Midcap Fund", allocation: 20, active: true, startDate: "" },
@@ -310,23 +307,21 @@
         ];
 
         let userState = {
-            monthlySavings: "", // Empty by default unless user sets it
-            targetEndDate: "", // Empty by default unless user sets it
+            monthlySavings: "",
+            targetEndDate: "",
             assets: [],
-            checklists: [false, false, false] // Saved states of checkboxes
+            checklists: [false, false, false]
         };
 
         let chartInstance = null;
 
         // Initialize state on load
-        window.addEventListener('load', function() {
-            loadState();
-            
-            // Apply loaded data to HTML Inputs
+        window.addEventListener('load', async function() {
+            await loadState();
+
             document.getElementById("monthlySavings").value = userState.monthlySavings;
             document.getElementById("targetEndDate").value = userState.targetEndDate;
-            
-            // Set checkbox checks from saved checklist array
+
             document.getElementById("checklist_0").checked = userState.checklists[0] || false;
             document.getElementById("checklist_1").checked = userState.checklists[1] || false;
             document.getElementById("checklist_2").checked = userState.checklists[2] || false;
@@ -335,48 +330,96 @@
             initChart();
         }, false);
 
-        function loadState() {
-            try {
-                const stored = localStorage.getItem("zen_wealth_simple_state");
-                if (stored) {
-                    userState = JSON.parse(stored);
-                    
-                    // Fallback sanity checks for loaded keys
-                    if (!userState.assets || userState.assets.length === 0) {
-                        userState.assets = defaultAssets.map(asset => ({ ...asset, startDate: "" }));
-                    }
-                    if (userState.monthlySavings === undefined) {
-                        userState.monthlySavings = "";
-                    }
-                    if (userState.targetEndDate === undefined) {
-                        userState.targetEndDate = "";
-                    }
-                    if (!userState.checklists || userState.checklists.length !== 3) {
-                        userState.checklists = [false, false, false];
-                    }
-                } else {
-                    // Populate initial assets starting clean with absolutely no predefined dates
-                    userState.assets = defaultAssets.map(asset => ({ ...asset, startDate: "" }));
-                    userState.monthlySavings = "";
-                    userState.targetEndDate = "";
-                    userState.checklists = [false, false, false];
-                }
-            } catch (err) {
-                console.warn("Storage reading error, utilizing clean state.", err);
-                userState.assets = defaultAssets.map(asset => ({ ...asset, startDate: "" }));
-                userState.monthlySavings = "";
-                userState.targetEndDate = "";
-                userState.checklists = [false, false, false];
+        function setCloudStatus(state) {
+            const el = document.getElementById("cloudStatus");
+            if (!el) return;
+            if (state === "online") {
+                el.innerText = "☁️ Synced";
+                el.className = "text-emerald-400 font-semibold";
+            } else if (state === "connecting") {
+                el.innerText = "☁️ Connecting…";
+                el.className = "text-slate-500 font-semibold";
+            } else {
+                el.innerText = "⚠️ Offline";
+                el.className = "text-red-400 font-semibold";
             }
         }
 
-        function saveState() {
+        // Loads settings + assets from Supabase. On the very first run ever,
+        // the assets table is empty, so we seed it with the starter template.
+        async function loadState() {
+            setCloudStatus("connecting");
             try {
-                localStorage.setItem("zen_wealth_simple_state", JSON.stringify(userState));
-                console.log("✅ Data saved to browser storage");
+                const { data: settingsRow, error: settingsError } = await supabaseClient
+                    .from('settings')
+                    .select('*')
+                    .eq('id', 1)
+                    .maybeSingle();
+                if (settingsError) throw settingsError;
+
+                if (settingsRow) {
+                    userState.monthlySavings = settingsRow.monthly_savings ?? "";
+                    userState.targetEndDate = settingsRow.target_end_date ?? "";
+                    userState.checklists = [
+                        !!settingsRow.checklist_0,
+                        !!settingsRow.checklist_1,
+                        !!settingsRow.checklist_2
+                    ];
+                }
+
+                const { data: assetRows, error: assetsError } = await supabaseClient
+                    .from('assets')
+                    .select('*')
+                    .order('created_at', { ascending: true });
+                if (assetsError) throw assetsError;
+
+                if (!assetRows || assetRows.length === 0) {
+                    const seedRows = defaultAssets.map(a => ({
+                        id: a.id, name: a.name, allocation: a.allocation, active: a.active, start_date: null
+                    }));
+                    const { error: seedError } = await supabaseClient.from('assets').insert(seedRows);
+                    if (seedError) throw seedError;
+                    userState.assets = defaultAssets.map(a => ({ ...a, startDate: "" }));
+                } else {
+                    userState.assets = assetRows.map(r => ({
+                        id: r.id,
+                        name: r.name,
+                        allocation: r.allocation,
+                        active: r.active,
+                        startDate: r.start_date || ""
+                    }));
+                }
+
+                setCloudStatus("online");
             } catch (err) {
-                console.error("❌ Failed to write to localStorage", err);
-                showToast("Warning: Could not save data", "error");
+                console.error("❌ Supabase load failed", err);
+                setCloudStatus("offline");
+                showToast("⚠️ Could not reach the cloud database. Check your internet connection and reload.", "error");
+                if (!userState.assets || userState.assets.length === 0) {
+                    userState.assets = defaultAssets.map(a => ({ ...a, startDate: "" }));
+                }
+            }
+        }
+
+        // Writes the current settings (budget, target date, checklist) to Supabase.
+        async function persistSettings() {
+            try {
+                const payload = {
+                    id: 1,
+                    monthly_savings: userState.monthlySavings === "" ? null : userState.monthlySavings,
+                    target_end_date: userState.targetEndDate === "" ? null : userState.targetEndDate,
+                    checklist_0: userState.checklists[0] || false,
+                    checklist_1: userState.checklists[1] || false,
+                    checklist_2: userState.checklists[2] || false,
+                    updated_at: new Date().toISOString()
+                };
+                const { error } = await supabaseClient.from('settings').upsert(payload);
+                if (error) throw error;
+                setCloudStatus("online");
+            } catch (err) {
+                console.error("❌ Failed to save settings to Supabase", err);
+                setCloudStatus("offline");
+                showToast("⚠️ Could not save to cloud database", "error");
             }
         }
 
@@ -386,65 +429,77 @@
                 document.getElementById("checklist_1").checked,
                 document.getElementById("checklist_2").checked
             ];
-            saveState();
+            persistSettings();
         }
 
         function handleMonthlySavingsChange() {
             recalculateAll();
+            persistSettings();
         }
 
         function handleTargetDateChange() {
             recalculateAll();
+            persistSettings();
         }
 
-        function resetToCleanState() {
-            // Completely blank out all dates, amounts, and checklist values
-            userState.monthlySavings = "";
-            userState.targetEndDate = "";
-            userState.assets = defaultAssets.map(asset => ({ ...asset, startDate: "" }));
-            userState.checklists = [false, false, false];
+        async function resetToCleanState() {
+            try {
+                // Wipe every asset row in the cloud, then reseed the starter template
+                const { error: deleteError } = await supabaseClient.from('assets').delete().neq('id', '__never_matches__');
+                if (deleteError) throw deleteError;
 
-            document.getElementById("monthlySavings").value = "";
-            document.getElementById("targetEndDate").value = "";
-            
-            document.getElementById("checklist_0").checked = false;
-            document.getElementById("checklist_1").checked = false;
-            document.getElementById("checklist_2").checked = false;
+                const seedRows = defaultAssets.map(a => ({
+                    id: a.id, name: a.name, allocation: a.allocation, active: a.active, start_date: null
+                }));
+                const { error: insertError } = await supabaseClient.from('assets').insert(seedRows);
+                if (insertError) throw insertError;
 
-            saveState();
-            recalculateAll();
-            showToast("Reset to clean template. No saved history remains.", "warning");
+                userState.monthlySavings = "";
+                userState.targetEndDate = "";
+                userState.assets = defaultAssets.map(asset => ({ ...asset, startDate: "" }));
+                userState.checklists = [false, false, false];
+
+                await persistSettings();
+
+                document.getElementById("monthlySavings").value = "";
+                document.getElementById("targetEndDate").value = "";
+                document.getElementById("checklist_0").checked = false;
+                document.getElementById("checklist_1").checked = false;
+                document.getElementById("checklist_2").checked = false;
+
+                recalculateAll();
+                showToast("Reset to clean template. Cloud data cleared.", "warning");
+            } catch (err) {
+                console.error("❌ Reset failed", err);
+                showToast("⚠️ Could not reset cloud database", "error");
+            }
         }
 
         // Calculate completed months / installments dynamically from calendar dates
         function calculateCompletedInstallments(startDateStr, endDateStr) {
             if (!startDateStr || !endDateStr) return 0;
-            
+
             const start = new Date(startDateStr);
             const end = new Date(endDateStr);
-            
+
             if (isNaN(start.getTime()) || isNaN(end.getTime())) return 0;
             if (end < start) return 0;
 
-            // Calculate basic month difference
             let months = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth());
-            
-            // Adjust if the current day of target date is less than the day of the start date
+
             if (end.getDate() < start.getDate()) {
                 months--;
             }
 
-            // Since SIP installment begins instantly on the start date, 
-            // the total completed installments = elapsed months + 1
             return Math.max(0, months + 1);
         }
 
+        // Purely computational + rendering — reads from userState already in memory.
+        // No network calls here; persistSettings()/asset CRUD functions handle saving.
         function recalculateAll() {
             const savingsVal = document.getElementById("monthlySavings").value;
             userState.monthlySavings = savingsVal === "" ? "" : parseFloat(savingsVal);
             userState.targetEndDate = document.getElementById("targetEndDate").value;
-            
-            saveState();
 
             let totalPercentAssigned = 0;
             let activeSipCount = 0;
@@ -457,23 +512,20 @@
                     activeSipCount++;
                 }
 
-                // Compute exact calendar-linked completed installments if both dates are present
-                const installments = (asset.startDate && userState.targetEndDate) 
-                    ? calculateCompletedInstallments(asset.startDate, userState.targetEndDate) 
+                const installments = (asset.startDate && userState.targetEndDate)
+                    ? calculateCompletedInstallments(asset.startDate, userState.targetEndDate)
                     : 0;
-                
+
                 asset.installmentsCount = installments;
 
-                // Calculate SIP size for this asset if budget is defined
-                const monthlySip = (userState.monthlySavings !== "" && !isNaN(userState.monthlySavings)) 
-                    ? (userState.monthlySavings * asset.allocation) / 100 
+                const monthlySip = (userState.monthlySavings !== "" && !isNaN(userState.monthlySavings))
+                    ? (userState.monthlySavings * asset.allocation) / 100
                     : 0;
-                
+
                 asset.calculatedSip = monthlySip;
-                
+
                 if (asset.active) {
                     grandSipSum += monthlySip;
-                    // Auto accrue principal: monthly SIP size * completed months
                     asset.calculatedPrincipal = monthlySip * installments;
                 } else {
                     asset.calculatedPrincipal = 0;
@@ -482,10 +534,8 @@
                 grandPrincipalSum += asset.calculatedPrincipal;
             });
 
-            // Update UI trackers
             document.getElementById("activeSipsCount").innerText = `${activeSipCount} Active SIPs`;
-            
-            // Allocation status bar
+
             const statusText = document.getElementById("allocationStatus");
             const statusBar = document.getElementById("allocationBar");
             const errorText = document.getElementById("allocationError");
@@ -520,7 +570,7 @@
                     </td>
                 `;
                 body.appendChild(tr);
-                
+
                 document.getElementById("totalAllocation").innerText = "0%";
                 document.getElementById("totalSip").innerText = "₹0";
                 document.getElementById("totalPrincipal").innerText = "₹0";
@@ -531,7 +581,6 @@
                 const tr = document.createElement("tr");
                 tr.className = "hover:bg-slate-900/20 transition-colors";
 
-                // Format amount outputs: if budget is empty/not set, show placeholder dashes
                 const formattedSip = (userState.monthlySavings === "" || isNaN(userState.monthlySavings))
                     ? "-"
                     : `₹${Math.round(asset.calculatedSip).toLocaleString('en-IN')}`;
@@ -553,8 +602,8 @@
                     </td>
                     <td class="p-3 text-center border border-slate-800">
                         <button onclick="toggleSipStatus(${index})" class="px-2.5 py-1 rounded text-[10px] font-bold transition-all ${
-                            asset.active 
-                            ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-950/40' 
+                            asset.active
+                            ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-950/40'
                             : 'bg-slate-950 border border-slate-850 text-slate-500 hover:bg-slate-900/40'
                         }">
                             ${asset.active ? '🟢 ACTIVE' : '🔴 STOPPED'}
@@ -586,10 +635,9 @@
                 body.appendChild(tr);
             });
 
-            // Update grand totals display elegantly
             document.getElementById("totalAllocation").innerText = `${totalAlloc}%`;
-            document.getElementById("totalAllocation").className = totalAlloc === 100 
-                ? "p-3 text-center text-emerald-400 font-mono border border-slate-800" 
+            document.getElementById("totalAllocation").className = totalAlloc === 100
+                ? "p-3 text-center text-emerald-400 font-mono border border-slate-800"
                 : "p-3 text-center text-amber-500 font-mono border border-slate-800";
 
             document.getElementById("totalSip").innerText = (userState.monthlySavings === "" || isNaN(userState.monthlySavings))
@@ -601,20 +649,26 @@
                 : "₹" + Math.round(totalPrincipal).toLocaleString('en-IN');
         }
 
-        function toggleSipStatus(index) {
-            userState.assets[index].active = !userState.assets[index].active;
-            saveState();
-            recalculateAll();
+        async function toggleSipStatus(index) {
+            const asset = userState.assets[index];
+            const newActive = !asset.active;
+            try {
+                const { error } = await supabaseClient.from('assets').update({ active: newActive }).eq('id', asset.id);
+                if (error) throw error;
+                asset.active = newActive;
+                setCloudStatus("online");
+                recalculateAll();
+            } catch (err) {
+                console.error("❌ Failed to update SIP status", err);
+                showToast("⚠️ Could not save change to cloud database", "error");
+            }
         }
 
         function openAddAssetModal() {
             document.getElementById("modalTitle").innerText = "Add New Asset";
             document.getElementById("editAssetId").value = "";
             document.getElementById("assetForm").reset();
-            
-            // Allow empty start date initially so dates are only calculated if explicitly inputted
             document.getElementById("modalStartDate").value = "";
-            
             document.getElementById("assetModal").classList.remove("hidden");
         }
 
@@ -633,43 +687,58 @@
             document.getElementById("assetModal").classList.add("hidden");
         }
 
-        function handleAssetFormSubmit(e) {
+        async function handleAssetFormSubmit(e) {
             e.preventDefault();
-            const editId = document.getElementById("editAssetId").value;
+            const editIndex = document.getElementById("editAssetId").value;
             const name = document.getElementById("modalAssetName").value;
             const allocation = parseInt(document.getElementById("modalAllocation").value) || 0;
-            const startDate = document.getElementById("modalStartDate").value;
+            const startDateRaw = document.getElementById("modalStartDate").value;
+            const startDateForDb = startDateRaw === "" ? null : startDateRaw;
 
-            if (editId === "") {
-                // New Asset Entry
-                userState.assets.push({
-                    id: "asset_" + Date.now(),
-                    name: name,
-                    allocation: allocation,
-                    active: true,
-                    startDate: startDate // Can be blank
-                });
-                showToast("✅ New asset added successfully", "success");
-            } else {
-                // Edit existing asset
-                const idx = parseInt(editId);
-                userState.assets[idx].name = name;
-                userState.assets[idx].allocation = allocation;
-                userState.assets[idx].startDate = startDate; // Can be blank
-                showToast("✅ Asset updated successfully", "success");
+            try {
+                if (editIndex === "") {
+                    const newId = "asset_" + Date.now();
+                    const { error } = await supabaseClient.from('assets').insert({
+                        id: newId, name, allocation, active: true, start_date: startDateForDb
+                    });
+                    if (error) throw error;
+                    userState.assets.push({ id: newId, name, allocation, active: true, startDate: startDateRaw });
+                    showToast("✅ New asset added and saved to cloud", "success");
+                } else {
+                    const idx = parseInt(editIndex);
+                    const asset = userState.assets[idx];
+                    const { error } = await supabaseClient.from('assets').update({
+                        name, allocation, start_date: startDateForDb
+                    }).eq('id', asset.id);
+                    if (error) throw error;
+                    asset.name = name;
+                    asset.allocation = allocation;
+                    asset.startDate = startDateRaw;
+                    showToast("✅ Asset updated and saved to cloud", "success");
+                }
+
+                closeAssetModal();
+                setCloudStatus("online");
+                recalculateAll();
+            } catch (err) {
+                console.error("❌ Failed to save asset", err);
+                showToast("⚠️ Could not save to cloud database", "error");
             }
-
-            closeAssetModal();
-            saveState();
-            recalculateAll();
         }
 
-        function deleteAsset(index) {
-            const assetName = userState.assets[index].name;
-            userState.assets.splice(index, 1);
-            saveState();
-            recalculateAll();
-            showToast(`🗑️ Deleted "${assetName}"`, "error");
+        async function deleteAsset(index) {
+            const asset = userState.assets[index];
+            try {
+                const { error } = await supabaseClient.from('assets').delete().eq('id', asset.id);
+                if (error) throw error;
+                userState.assets.splice(index, 1);
+                setCloudStatus("online");
+                recalculateAll();
+                showToast(`🗑️ Deleted "${asset.name}" from cloud database`, "error");
+            } catch (err) {
+                console.error("❌ Failed to delete asset", err);
+                showToast("⚠️ Could not delete from cloud database", "error");
+            }
         }
 
         function formatDateDisplay(dateStr) {
@@ -683,7 +752,7 @@
             const toast = document.getElementById("customToast");
             toast.innerText = message;
             toast.classList.remove("hidden", "bg-emerald-950/40", "border-emerald-500/30", "text-emerald-400", "bg-red-950/40", "border-red-500/30", "text-red-400", "bg-amber-950/40", "border-amber-500/30", "text-amber-400");
-            
+
             if (type === "success") {
                 toast.classList.add("bg-emerald-950/40", "border-emerald-500/30", "text-emerald-400");
             } else if (type === "error") {
@@ -741,7 +810,7 @@
 
         function updateChartData() {
             if (!chartInstance) return;
-            
+
             if (userState.assets.length === 0) {
                 chartInstance.data.labels = ["No Assets"];
                 chartInstance.data.datasets[0].data = [100];
@@ -756,28 +825,5 @@
             chartInstance.update();
         }
     </script>
-    <script type="module">
-  // Import the functions you need from the SDKs you need
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-analytics.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
-
-  // Your web app's Firebase configuration
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-  const firebaseConfig = {
-    apiKey: "AIzaSyBKAN3l0b0QTnnYDoFfoABshOTRXMyjDk8",
-    authDomain: "investment-tracker-3b848.firebaseapp.com",
-    projectId: "investment-tracker-3b848",
-    storageBucket: "investment-tracker-3b848.firebasestorage.app",
-    messagingSenderId: "271208400900",
-    appId: "1:271208400900:web:7a61368952bbfb4c200d51",
-    measurementId: "G-QN3RBT26SY"
-  };
-
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
-</script>
 </body>
 </html>
