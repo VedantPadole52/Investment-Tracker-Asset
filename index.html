@@ -133,18 +133,7 @@
                 </div>
 
                 <div id="totals">
-  <h3>
-    Total Salary: 
-    <input type="number" id="totalSalaryInput" placeholder="Enter salary" />
-    <button onclick="saveSalary()">Save</button>
-  </h3>
 
-  <h3>
-    Total Expenses: 
-    <input type="number" id="totalExpensesInput" placeholder="Enter expenses" />
-    <button onclick="saveExpenses()">Save</button>
-  </h3>
-</div>
 
 
                     <!-- Monthly Savings Limit -->
@@ -308,31 +297,7 @@
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 
-       // Example: supabase client initialization
-// const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-// Save Salary
-async function saveSalary() {
-  const salaryValue = parseFloat(document.getElementById('totalSalaryInput').value);
-
-  if (isNaN(salaryValue)) {
-    alert("Please enter a valid number for salary");
-    return;
-  }
-
-  const { error } = await supabase
-    .from('salary')
-    .insert([{ amount: salaryValue }]);
-
-  if (error) {
-    console.error("Error saving salary:", error);
-    alert("Failed to save salary");
-  } else {
-    alert("Salary saved!");
-    loadTotals(); // refresh totals
-  }
-}
-
+     
 // Save Expenses
 async function saveExpenses() {
   const expenseValue = parseFloat(document.getElementById('totalExpensesInput').value);
