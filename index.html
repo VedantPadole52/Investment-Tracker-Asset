@@ -132,11 +132,20 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-950 p-4 rounded-xl border border-slate-900">
-                    <div id="totals">
-  <h3>Total Salary: <span id="totalSalary">0</span></h3>
-  <h3>Total Expenses: <span id="totalExpenses">0</span></h3>
+                <div id="totals">
+  <h3>
+    Total Salary: 
+    <input type="number" id="totalSalaryInput" placeholder="Enter salary" />
+    <button onclick="saveSalary()">Save</button>
+  </h3>
+
+  <h3>
+    Total Expenses: 
+    <input type="number" id="totalExpensesInput" placeholder="Enter expenses" />
+    <button onclick="saveExpenses()">Save</button>
+  </h3>
 </div>
+
 
                     <!-- Monthly Savings Limit -->
                     <div>
@@ -299,40 +308,66 @@
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 
-        // Assuming you already have supabase initialized like:
+       // Example: supabase client initialization
 // const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-async function loadTotals() {
-  // Fetch all salary records
-  const { data: salaries, error: salaryError } = await supabase
+// Save Salary
+async function saveSalary() {
+  const salaryValue = parseFloat(document.getElementById('totalSalaryInput').value);
+
+  if (isNaN(salaryValue)) {
+    alert("Please enter a valid number for salary");
+    return;
+  }
+
+  const { error } = await supabase
     .from('salary')
-    .select('amount');
+    .insert([{ amount: salaryValue }]);
 
-  if (salaryError) {
-    console.error('Error fetching salaries:', salaryError);
-    return;
+  if (error) {
+    console.error("Error saving salary:", error);
+    alert("Failed to save salary");
+  } else {
+    alert("Salary saved!");
+    loadTotals(); // refresh totals
   }
-
-  // Fetch all expense records
-  const { data: expenses, error: expenseError } = await supabase
-    .from('expenses')
-    .select('amount');
-
-  if (expenseError) {
-    console.error('Error fetching expenses:', expenseError);
-    return;
-  }
-
-  // Calculate totals
-  const totalSalary = salaries.reduce((sum, s) => sum + s.amount, 0);
-  const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0);
-
-  // Update HTML
-  document.getElementById('totalSalary').textContent = totalSalary;
-  document.getElementById('totalExpenses').textContent = totalExpenses;
 }
 
-// Call this after page load
+// Save Expenses
+async function saveExpenses() {
+  const expenseValue = parseFloat(document.getElementById('totalExpensesInput').value);
+
+  if (isNaN(expenseValue)) {
+    alert("Please enter a valid number for expenses");
+    return;
+  }
+
+  const { error } = await supabase
+    .from('expenses')
+    .insert([{ amount: expenseValue }]);
+
+  if (error) {
+    console.error("Error saving expenses:", error);
+    alert("Failed to save expenses");
+  } else {
+    alert("Expenses saved!");
+    loadTotals(); // refresh totals
+  }
+}
+
+// Fetch Totals
+async function loadTotals() {
+  const { data: salaries } = await supabase.from('salary').select('amount');
+  const { data: expenses } = await supabase.from('expenses').select('amount');
+
+  const totalSalary = salaries?.reduce((sum, s) => sum + s.amount, 0) || 0;
+  const totalExpenses = expenses?.reduce((sum, e) => sum + e.amount, 0) || 0;
+
+  document.getElementById('totalSalaryInput').value = totalSalary;
+  document.getElementById('totalExpensesInput').value = totalExpenses;
+}
+
+// Run on page load
 loadTotals();
 
 
