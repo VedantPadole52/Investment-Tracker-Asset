@@ -288,6 +288,13 @@
 <section id="tax-slab">
   <h2>Tax Slabs for 6–8 LPA Salary</h2>
   <style>
+    /* Dark mode friendly styling */
+    #tax-slab {
+      color: #e0e0e0;
+      background-color: #121212;
+      padding: 15px;
+      border-radius: 8px;
+    }
     #tax-slab table {
       width: 100%;
       border-collapse: collapse;
@@ -295,26 +302,28 @@
       font-family: Arial, sans-serif;
     }
     #tax-slab th, #tax-slab td {
-      border: 1px solid #ccc;
-      padding: 8px;
+      border: 1px solid #333;
+      padding: 10px;
       text-align: center;
     }
     #tax-slab th {
-      background-color: #f4f4f4;
+      background-color: #1f1f1f;
+      color: #f5f5f5;
     }
+    /* Color coding */
     .exemption {
-      background-color: #d4edda; /* light green */
-      color: #155724; /* dark green text */
+      background-color: #1b5e20; /* dark green */
+      color: #c8e6c9; /* light green text */
       font-weight: bold;
     }
     .slab-tax {
-      background-color: #f8d7da; /* light red */
-      color: #721c24; /* dark red text */
+      background-color: #b71c1c; /* dark red */
+      color: #ffcdd2; /* light red text */
       font-weight: bold;
     }
     .concessional {
-      background-color: #fff3cd; /* light orange */
-      color: #856404; /* dark orange text */
+      background-color: #ff8f00; /* deep orange */
+      color: #fff3e0; /* light orange text */
       font-weight: bold;
     }
   </style>
@@ -362,6 +371,7 @@
     </tbody>
   </table>
 </section>
+
 
     </footer>
 
