@@ -133,6 +133,11 @@
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-950 p-4 rounded-xl border border-slate-900">
+                    <div id="totals">
+  <h3>Total Salary: <span id="totalSalary">0</span></h3>
+  <h3>Total Expenses: <span id="totalExpenses">0</span></h3>
+</div>
+
                     <!-- Monthly Savings Limit -->
                     <div>
                         <label class="block text-[10px] font-bold uppercase text-slate-400 tracking-wider">Monthly Saving Budget</label>
@@ -292,6 +297,44 @@
         const SUPABASE_URL = "https://xzjwnsudcrqwhisgludb.supabase.co";
         const SUPABASE_KEY = "sb_publishable_pYuhA1M7CEBxtsHiwhhNaw_gPgpdalE";
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+
+        // Assuming you already have supabase initialized like:
+// const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function loadTotals() {
+  // Fetch all salary records
+  const { data: salaries, error: salaryError } = await supabase
+    .from('salary')
+    .select('amount');
+
+  if (salaryError) {
+    console.error('Error fetching salaries:', salaryError);
+    return;
+  }
+
+  // Fetch all expense records
+  const { data: expenses, error: expenseError } = await supabase
+    .from('expenses')
+    .select('amount');
+
+  if (expenseError) {
+    console.error('Error fetching expenses:', expenseError);
+    return;
+  }
+
+  // Calculate totals
+  const totalSalary = salaries.reduce((sum, s) => sum + s.amount, 0);
+  const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0);
+
+  // Update HTML
+  document.getElementById('totalSalary').textContent = totalSalary;
+  document.getElementById('totalExpenses').textContent = totalExpenses;
+}
+
+// Call this after page load
+loadTotals();
+
 
         // Default list of structured premium assets — only used the very first
         // time the app runs (to seed the cloud database when it's empty).
